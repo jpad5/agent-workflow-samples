@@ -1,0 +1,40 @@
+using helloagentworld;
+using System;
+using Azure.AI.OpenAI;
+using Azure.Identity;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddHostedService<Worker>();
+
+// Create the AI agent (for demonstration)
+try 
+{
+    AIAgent agent = new AzureOpenAIClient(
+        new Uri("https://azaifoundryprj-resource.cognitiveservices.azure.com/"),
+        new AzureCliCredential())
+            .GetChatClient("gpt-4o")
+            .CreateAIAgent(instructions: "You are good at telling jokes.", name: "Joker");
+
+    Console.WriteLine($"Created AI Agent: {agent.Name}");
+    Console.WriteLine("Testing AI agent with a pirate joke request...");
+    
+    // Test the AI agent
+    var response = await agent.RunAsync("Tell me a joke about a pirate.");
+    Console.WriteLine($"AI Agent Response: {response}");
+}
+catch (Azure.Identity.CredentialUnavailableException ex)
+{
+    Console.WriteLine($"Azure CLI authentication error: {ex.Message}");
+    Console.WriteLine("Please run 'az login' to authenticate with Azure.");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Error: {ex.Message}");
+    Console.WriteLine("Make sure you have access to the Azure OpenAI resource and the correct deployment name.");
+}
+
+var host = builder.Build();
+host.Run();

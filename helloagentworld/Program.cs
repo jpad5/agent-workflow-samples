@@ -6,7 +6,7 @@ using Microsoft.Extensions.AI;
 using OpenAI;
 
 AIAgent agent = new AzureOpenAIClient(
-    new Uri("https://azaifoundryprj-resource.cognitiveservices.azure.com/"),
+    new Uri("https://<your>.azure.com/"),
     new AzureCliCredential())
         .GetChatClient("gpt-4o")
         .CreateAIAgent(instructions: "You are good at telling jokes.", name: "Joker");
